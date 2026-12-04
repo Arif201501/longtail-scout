@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LongTail Scout — Solana Long-Tail Screener &amp; Risk Radar</title>
+<meta name="description" content="Screen Solana long-tail tokens with live CoinGecko + GeckoTerminal data, score on-chain risk via Solana RPC, and set price alerts. No account, no key required.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="logo">◎</span>
+    <div>
+      <h1>LongTail Scout</h1>
+      <p class="tagline">Solana long-tail screener &amp; risk radar — live CoinGecko data</p>
+    </div>
+  </div>
+  <div class="top-actions">
+    <span id="apiStatus" class="pill pill-ok" title="CoinGecko / GeckoTerminal keyless API status">● API: checking…</span>
+    <span id="lastUpdated" class="muted small">—</span>
+    <button id="refreshBtn" class="btn">↻ Refresh</button>
+    <button id="settingsBtn" class="btn btn-ghost">API key</button>
+  </div>
+</header>
+
+<div id="settingsPanel" class="panel hidden">
+  <h2>CoinGecko API key (optional)</h2>
+  <p>The app works fully <strong>without a key</strong> on the free keyless CoinGecko public API
+  (~5 calls/min, shared IP pool). If you have a free Demo key or a hackathon Analyst key,
+  paste it here to raise limits. It is stored only in <em>your</em> browser (localStorage) and
+  never sent anywhere except api.coingecko.com.</p>
+  <div class="row">
+    <input id="apiKeyInput" type="password" placeholder="CG-xxxxxxxxxxxxxxxx (optional)" autocomplete="off">
+    <button id="saveKeyBtn" class="btn">Save</button>
+    <button id="clearKeyBtn" class="btn btn-ghost">Remove</button>
+  </div>
+  <p id="keyState" class="muted small">No key saved — running keyless.</p>
+</div>
+
+<main>
+  <section class="stats" id="statsBar">
+    <div class="stat"><span class="stat-label">SOL price</span><span class="stat-value" id="statSol">—</span></div>
+    <div class="stat"><span class="stat-label">Trending pools tracked</span><span class="stat-value" id="statPools">—</span></div>
+    <div class="stat"><span class="stat-label">Solana ecosystem coins</span><span class="stat-value" id="statCoins">—</span></div>
+    <div class="stat"><span class="stat-label">Avg 24h change (screened)</span><span class="stat-value" id="statAvg">—</span></div>
+    <div class="stat"><span class="stat-label">Alerts armed</span><span class="stat-value" id="statAlerts">0</span></div>
+  </section>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="screener" role="tab">🔎 Screener</button>
+    <button class="tab" data-tab="new" role="tab">🆕 New pools</button>
+    <button class="tab" data-tab="watchlist" role="tab">⭐ Watchlist <span id="watchCount" class="count">0</span></button>
+    <button class="tab" data-tab="wallet" role="tab">👛 Wallet peek</button>
+    <button class="tab" data-tab="sizer" role="tab">⚖️ Position sizer</button>
+  </nav>
+
+  <!-- SCREENER -->
+  <section id="tab-screener" class="tabpage">
+    <div class="panel filters">
+      <label>Min liquidity (USD) <input id="fMinLiq" type="number" value="10000" min="0" step="1000"></label>
+      <label>Min 24h volume (USD) <input id="fMinVol" type="number" value="5000" min="0" step="1000"></label>
+      <label>Max FDV (USD) <input id="fMaxFdv" type="number" value="10000000" min="0" step="100000"></label>
+      <label>Sort by
+        <select id="fSort">
+          <option value="volume_h24_desc">Volume 24h ↓</option>
+          <option value="change_h24_desc">24h change ↓</option>
+          <option value="change_h24_asc">24h change ↑</option>
+          <option value="liquidity_desc">Liquidity ↓</option>
+          <option value="risk_asc">Risk score: safest first</option>
+          <option value="risk_desc">Risk score: riskiest first</option>
+          <option value="age_asc">Newest first</option>
+        </select>
+      </label>
+      <label class="check"><input id="fHideStable" type="checkbox" checked> Hide stables (USDT/USDC/DAI…)</label>
+      <label class="check"><input id="fHideHighRisk" type="checkbox"> Hide high-risk (score ≥ 70)</label>
+      <button id="applyFilters" class="btn">Apply</button>
+    </div>
+    <p class="muted small">Source: GeckoTerminal trending pools on Solana (CoinGecko on-chain data) + CoinGecko markets.
+    Risk score is a transparent heuristic (see “How the score works”) — not financial advice.</p>
+    <div id="screenerLoading" class="loading">Loading live Solana pools from CoinGecko…</div>
+    <div id="screenerError" class="error hidden"></div>
+    <table class="data" id="screenerTable">
+      <thead><tr>
+        <th>Token / Pool</th><th>Price (USD)</th><th>24h</th><th>1h</th>
+        <th>Vol 24h</th><th>Liquidity</th><th>FDV</th><th>Pool age</th><th>Risk</th><th></th>
+      </tr></thead>
+      <tbody id="screenerBody"></tbody>
+    </table>
+  </section>
+
+  <!-- NEW POOLS -->
+  <section id="tab-new" class="tabpage hidden">
+    <p class="muted small">Freshest Solana pools on GeckoTerminal — the raw long tail. Most new pools are
+    extremely risky: check the risk panel before touching any of them.</p>
+    <div id="newLoading" class="loading">Loading newest Solana pools…</div>
+    <div id="newError" class="error hidden"></div>
+    <table class="data">
+      <thead><tr>
+        <th>Token / Pool</th><th>Price (USD)</th><th>Created</th><th>Vol 24h</th><th>Liquidity</th><th>FDV</th><th>Risk</th><th></th>
+      </tr></thead>
+      <tbody id="newBody"></tbody>
+    </table>
+  </section>
+
+  <!-- WATCHLIST -->
+  <section id="tab-watchlist" class="tabpage hidden">
+    <p class="muted small">Watchlist and price alerts live in your browser only (localStorage). Alerts are
+    checked every 60 seconds while this page is open; allow browser notifications to be pinged.</p>
+    <div class="panel">
+      <h2>＋ Add price alert</h2>
+      <div class="row wrap">
+        <input id="alertMint" type="text" placeholder="Token mint address (Solana)" size="46">
+        <input id="alertLabel" type="text" placeholder="Label (e.g. BONK)" size="12">
+        <select id="alertDir"><option value="above">Price above</option><option value="below">Price below</option></select>
+        <input id="alertPrice" type="number" placeholder="Target USD" step="any" min="0">
+        <button id="addAlertBtn" class="btn">Arm alert</button>
+      </div>
+      <p id="alertMsg" class="muted small"></p>
+    </div>
+    <h2>Your alerts</h2>
+    <div id="alertsList"><p class="muted">No alerts yet. Add one above, or star a token in the Screener.</p></div>
+    <h2>Watched tokens</h2>
+    <div id="watchlistList"><p class="muted">Nothing watched yet — use ☆ in the Screener.</p></div>
+  </section>
+
+  <!-- WALLET PEEK -->
+  <section id="tab-wallet" class="tabpage hidden">
+    <div class="panel">
+      <h2>Read-only wallet peek</h2>
+      <p>Paste any Solana address. The app reads token accounts from the public Solana RPC
+      (<code>api.mainnet-beta.solana.com</code>) and prices them with GeckoTerminal — <strong>no wallet
+      connection, no signing, nothing leaves your browser</strong> except the RPC / price lookups.</p>
+      <div class="row">
+        <input id="walletAddr" type="text" placeholder="Solana wallet address" size="48">
+        <button id="walletBtn" class="btn">Peek</button>
+      </div>
+      <p id="walletMsg" class="muted small"></p>
+    </div>
+    <div id="walletResult"></div>
+  </section>
+
+  <!-- POSITION SIZER -->
+  <section id="tab-sizer" class="tabpage hidden">
+    <div class="panel">
+      <h2>Position sizer (trading-track helper)</h2>
+      <p>Fixed-fractional sizing from your own numbers. Nothing is sent anywhere; this is a calculator.</p>
+      <div class="grid2">
+        <label>Account size (USD) <input id="szAccount" type="number" value="1000" min="0" step="any"></label>
+        <label>Risk per trade (%) <input id="szRisk" type="number" value="1" min="0" max="100" step="0.1"></label>
+        <label>Entry price (USD) <input id="szEntry" type="number" value="0.10" min="0" step="any"></label>
+        <label>Stop-loss price (USD) <input id="szStop" type="number" value="0.08" min="0" step="any"></label>
+      </div>
+      <button id="szCalc" class="btn">Calculate</button>
+      <div id="szOut" class="result"></div>
+    </div>
+  </section>
+
+  <!-- DETAIL DRAWER -->
+  <section id="detail" class="panel hidden">
+    <div class="detail-head">
+      <h2 id="detailTitle">Token</h2>
+      <button id="detailClose" class="btn btn-ghost">✕ Close</button>
+    </div>
+    <div id="detailBody"></div>
+    <h3>7-day price chart (CoinGecko)</h3>
+    <canvas id="detailChart" width="720" height="220"></canvas>
+    <p id="chartMsg" class="muted small"></p>
+    <h3>On-chain check (Solana RPC)</h3>
+    <div id="onchainBox"><p class="muted">Select “On-chain check” on a token to verify its mint on Solana.</p></div>
+    <h3>How the risk score works</h3>
+    <p class="muted small">Score 0–100 (higher = riskier), from live data only:
+    thin liquidity (+), low 24h volume (+), extreme 24h move (±, pump/dump shape) (+),
+    sell-heavy flow (sells &gt; buys) (+), very young pool (+), FDV far above liquidity (+),
+    few unique traders (+). Mint/freeze authority still active adds +15 each when the Solana
+    mint account can be parsed (SPL Token program). 0–39 Low · 40–69 Medium · 70–100 High.
+    This is a heuristic screen, not a safety guarantee and not financial advice.</p>
+  </section>
+</main>
+
+<footer>
+  <p>LongTail Scout — built Dec 2026 for the Long Tail: CoinGecko API Hackathon on Solana (Superteam Earn).
+  Market &amp; on-chain pool data: <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">CoinGecko API</a> /
+  GeckoTerminal. On-chain verification: Solana JSON-RPC. No account, no tracking, no keys stored server-side.</p>
+  <p class="muted small">Not financial advice. Long-tail tokens can go to zero; always verify a mint address yourself before trading.</p>
+</footer>
+
+<div id="toast" class="toast hidden"></div>
+<script src="app.js"></script>
+</body>
+</html>
