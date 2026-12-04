@@ -48,6 +48,13 @@ function fmtAge(iso) {
   if (h >= 1) return h.toFixed(1) + 'h';
   return Math.max(1, Math.round(ms / 6e4)) + 'm';
 }
+/** Short date/time for a pool creation timestamp, e.g. "Dec 4, 14:32". */
+function fmtCreated(iso) {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return '—';
+  return d.toLocaleString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
+}
 
 /** Transparent heuristic risk score 0-100 from live pool data.
  *  Higher = riskier. See README / in-app explainer for the weights. */
@@ -289,7 +296,7 @@ function loadLocal() {
   state.apiKey = localStorage.getItem('lts_apikey') || null;
 }
 
-function poolRow(p, withAge) {
+function poolRow(p, withAge, compact) {
   const tr = document.createElement('tr');
   const r = scoreRisk(p);
   const sym = (p.name || '').split(' / ')[0];
@@ -304,12 +311,9 @@ function poolRow(p, withAge) {
   nameTd.appendChild(mintSmall);
 
   const priceTd = el('td', 'num', p.price != null ? fmtUsd(p.price) : '—');
-  const ch24 = el('td', 'num ' + (p.change_h24 >= 0 ? 'up' : 'down'), fmtPct(p.change_h24));
-  const ch1 = el('td', 'num ' + (p.change_h1 >= 0 ? 'up' : 'down'), fmtPct(p.change_h1));
   const volTd = el('td', 'num', fmtUsd(p.volume_h24));
   const liqTd = el('td', 'num', fmtUsd(p.liquidity));
   const fdvTd = el('td', 'num', fmtUsd(p.fdv));
-  const ageTd = el('td', 'num', withAge ? fmtAge(p.created_at) : fmtAge(p.created_at));
   const riskTd = el('td');
   const badge = el('span', 'risk risk-' + riskBand(r.score), r.score + ' · ' + riskLabel(r.score));
   badge.title = r.reasons.length ? 'Why: ' + r.reasons.join('; ') : 'No risk flags from live data';
@@ -321,7 +325,20 @@ function poolRow(p, withAge) {
   star.onclick = () => toggleWatch(p);
   actTd.appendChild(star);
 
-  tr.append(nameTd, priceTd, ch24, ch1, volTd, liqTd, fdvTd, ageTd, riskTd, actTd);
+  if (compact) {
+    // New Pools table: 8 columns (Token/Pool, Price, Created, Vol 24h, Liquidity,
+    // FDV, Risk, action). "Created" shows the pool creation date/time, NOT the
+    // 24h change or the relative age — the 1h/24h columns are dropped here.
+    const createdTd = el('td', 'num', fmtCreated(p.created_at));
+    if (p.created_at) createdTd.title = new Date(p.created_at).toLocaleString() + ' (' + fmtAge(p.created_at) + ' ago)';
+    tr.append(nameTd, priceTd, createdTd, volTd, liqTd, fdvTd, riskTd, actTd);
+  } else {
+    // Screener table: 10 columns (adds 24h, 1h, Pool age).
+    const ch24 = el('td', 'num ' + (p.change_h24 >= 0 ? 'up' : 'down'), fmtPct(p.change_h24));
+    const ch1 = el('td', 'num ' + (p.change_h1 >= 0 ? 'up' : 'down'), fmtPct(p.change_h1));
+    const ageTd = el('td', 'num', withAge ? fmtAge(p.created_at) : fmtAge(p.created_at));
+    tr.append(nameTd, priceTd, ch24, ch1, volTd, liqTd, fdvTd, ageTd, riskTd, actTd);
+  }
   if (isStable) tr.style.opacity = '0.75';
   return tr;
 }
@@ -368,10 +385,10 @@ function renderScreener() {
 }
 function renderNewPools() {
   const body = $('newBody'); body.innerHTML = '';
+  // poolRow compact mode builds exactly the 8 cells the New Pools header has
+  // (Token/Pool, Price, Created, Vol 24h, Liquidity, FDV, Risk, action).
   state.newPools.slice(0, 50).forEach(p => {
-    const tr = poolRow(p, true);
-    tr.deleteCell(3); // drop the 1h column (new pools: mostly 0)
-    body.appendChild(tr);
+    body.appendChild(poolRow(p, true, true));
   });
 }
 
@@ -626,6 +643,6 @@ if (typeof document !== 'undefined') {
   else init();
 }
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { fmtUsd, fmtNum, fmtPct, fmtAge, scoreRisk, riskBand, riskLabel, parseMintAccount, parseMintBytes, calcPosition,
+  module.exports = { fmtUsd, fmtNum, fmtPct, fmtAge, fmtCreated, scoreRisk, riskBand, riskLabel, parseMintAccount, parseMintBytes, calcPosition,
     fetchTrendingPools, fetchNewPools, fetchSolanaMarkets, fetchSolPrice, fetchTokenPrice, fetchTokenInfo, checkMintOnChain, fetchWalletTokens };
 }
