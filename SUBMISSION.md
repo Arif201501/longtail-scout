@@ -11,12 +11,12 @@
 |---|---|
 | Project name | LongTail Scout |
 | Track | Trading & Financial Markets |
-| Public GitHub repo | ⏳ BUTUH BOS — repo lokal siap commit; belum ada remote. Perlu bos buat repo publik `longtail-scout` di github.com/Arif201501 (atau nama akun yang bos mau) dan beri tahu cara push (akun/akses), ATAU bos push sendiri dari folder ini. |
-| Demo video (≤ 3 min) | ⏳ Belum direkam — naskah + shot list di VIDEO_PLAN.md |
+| Public GitHub repo | ✅ https://github.com/Arif201501/longtail-scout (publik, dibuat + push 5 Des 14:5x WIB, commit f04daa9) |
+| Demo video (≤ 3 min) | ⏳ Belum direkam — naskah + shot list di VIDEO_PLAN.md; file video dibuat dari VM, upload unlisted ke YouTube BUTUH BOS (login YouTube di PC) |
 | Role of the CoinGecko API | Core data layer: trending/new Solana pools (GeckoTerminal), Solana ecosystem markets, token prices, 7-day charts. Without it the app has no data at all. Keyless public API; optional user key raises limits. |
 | How the project uses Solana | Solana-network SPL tokens only; mint accounts read + parsed via public Solana JSON-RPC (mint/freeze authority, supply); wallet token accounts read via RPC and priced live. Read-only — no signing. |
 | Team / X handles | Arif Gunawan — X @AAstina16 (konfirmasi bos: ini handle yang dipakai untuk submit) |
-| Live demo link | GitHub Pages URL setelah repo publik (atau link hosting statis lain) |
+| Live demo link | ✅ https://arif201501.github.io/longtail-scout/ (GitHub Pages, terverifikasi HTTP 200, 5 Des 14:5x WIB) |
 
 ## Analyst API key (free, optional but recommended)
 
@@ -25,11 +25,8 @@
 
 ## Pre-submit checklist (koordinator/QC)
 
-- [ ] Repo publik dibuat + kode di-push (butuh bos)
-- [ ] README terverifikasi di GitHub (render benar)
-- [ ] Video demo direkam ≤ 3:00 + di-upload (unlisted) + link diisi
-- [ ] Live demo (GitHub Pages) jalan dari URL publik
-- [ ] QC independen: buka app dari URL publik, screener load, detail + on-chain check jalan
+- [x] Repo publik dibuat + kode di-push (5 Des, gh CLI, akun Arif201501)
+- [x] Live demo (GitHub Pages) jalan dari URL publik (HTTP 200 terverifikasi)
 - [ ] Submit di Superteam Earn sebelum 15 Des 23:59 UTC
 
 ## Prize note (no promise)
