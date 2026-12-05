@@ -8,7 +8,13 @@
 
 const CG_BASE = 'https://api.coingecko.com/api/v3';
 const GT_BASE = 'https://api.geckoterminal.com/api/v2';
-const SOL_RPC = 'https://api.mainnet-beta.solana.com';
+/* Public Solana RPC that accepts browser requests (api.mainnet-beta.solana.com
+ * returns 403 "Access forbidden" on any request carrying an Origin header,
+ * i.e. from every real browser — verified 5 Dec 2026. publicnode serves
+ * getAccountInfo fine; getTokenSupply is blocked there but the app already
+ * treats a supply failure as non-fatal. getTokenAccountsByOwner (wallet peek)
+ * is blocked on all no-key public RPCs tried — see README known limits. */
+const SOL_RPC = 'https://solana.publicnode.com';
 const SPL_TOKEN_PROGRAM = 'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA';
 const TOKEN_2022_PROGRAM = 'TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb';
 const STABLE_SYMBOLS = new Set(['USDT', 'USDC', 'DAI', 'USDS', 'FDUSD', 'TUSD', 'PYUSD', 'USD1', 'USDE', 'EURC']);

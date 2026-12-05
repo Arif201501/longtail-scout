@@ -55,6 +55,17 @@ product's data core, not a garnish. GeckoTerminal is CoinGecko's on-chain (DEX) 
 - **Solana on-chain data (primary):** mint accounts are read and parsed via the public
   Solana JSON-RPC (`getAccountInfo`, `getTokenSupply`, `getTokenAccountsByOwner`) —
   mint/freeze authority status and holder balances come from chain, not from CoinGecko.
+  RPC endpoint is `https://solana.publicnode.com` — `api.mainnet-beta.solana.com`
+  returns HTTP 403 "Access forbidden" on any request carrying an `Origin` header,
+  i.e. from every real browser (verified 5 Dec 2026), so it cannot serve a web app.
+- **Known limitation — Wallet peek:** no no-key public RPC tested
+  (mainnet-beta, publicnode, GenesysGo, Metaplex, Ankr free, dRPC free) serves
+  `getTokenAccountsByOwner` to browser requests — publicnode answers 403
+  "Request blocked", the others fail CORS/unreachable. The tab reports the RPC
+  error honestly instead of showing fake balances; it works from non-browser
+  clients and with any keyed RPC endpoint. Mint check (`getAccountInfo`) works
+  in browsers via publicnode; `getTokenSupply` is blocked there too but the app
+  already treats a supply failure as non-fatal (shows "—").
 - **Solana assets:** every screened token is a Solana (SPL) token; pool data is
   Solana-network only.
 - No wallet connection or signing is required (deliberate: read-only tool, zero cost,
@@ -71,7 +82,7 @@ python3 -m http.server 8000
 
 Or deploy as-is to GitHub Pages (no build step, no dependencies, no secrets).
 Double-clicking `index.html` also works (fetches go to api.coingecko.com /
-api.geckoterminal.com / api.mainnet-beta.solana.com).
+api.geckoterminal.com / solana.publicnode.com).
 
 ## Rate limits (honest note)
 
@@ -90,6 +101,20 @@ and shows a clear message + retry path on HTTP 429 instead of fake data.
   correctly reported ACTIVE — Circle holds them), GeckoTerminal USDC price $1.0026 — pass.
 - Local HTTP serve: index/app.js/styles.css all 200; all 54 DOM ids referenced by
   `app.js` exist in `index.html`.
+
+## Verification (5 Dec 2026 — public URL, real browser)
+
+- GitHub Pages live at https://arif201501.github.io/longtail-scout/ (HTTP 200).
+- Real Chromium (Playwright) against the public URL: 12 screener rows render with
+  live data, API pill "live", SOL price, filters + sort apply, detail drawer opens
+  with risk score + reasons, star → watchlist count 1, alert arms, position sizer
+  computes (1% of $1,000 ⇒ buy 99,010 tokens in the recorded run).
+- **Bug found + fixed in this pass:** on-chain mint check and wallet peek failed in
+  every browser with "Solana RPC HTTP 403" — `api.mainnet-beta.solana.com` rejects
+  requests carrying an `Origin` header. RPC switched to `solana.publicnode.com`;
+  mint check verified working from a real browser (USDC parses: decimals 6,
+  mint+freeze ACTIVE; SPL trending token parses). Wallet peek remains limited by
+  public RPCs (see "Known limitation" above) and is cut from the demo video.
 
 ## Tech
 

@@ -12,7 +12,8 @@
 | Project name | LongTail Scout |
 | Track | Trading & Financial Markets |
 | Public GitHub repo | ✅ https://github.com/Arif201501/longtail-scout (publik, dibuat + push 5 Des 14:5x WIB, commit f04daa9) |
-| Demo video (≤ 3 min) | ⏳ Belum direkam — naskah + shot list di VIDEO_PLAN.md; file video dibuat dari VM, upload unlisted ke YouTube BUTUH BOS (login YouTube di PC) |
+| Demo video (≤ 3 min) | ⏳ Merekam dari VM (Playwright + TTS) — naskah + shot list di VIDEO_PLAN.md; upload unlisted ke YouTube BUTUH BOS (login YouTube di PC) |
+| RPC fix 5 Des | ✅ `api.mainnet-beta.solana.com` 403 di semua browser (Origin header) → pindah ke `solana.publicnode.com`; mint check terverifikasi jalan dari browser nyata. Wallet peek tetap terbatas (semua RPC publik tanpa key memblokir `getTokenAccountsByOwner` dari browser) — dicatat jujur di README, dipotong dari video (aturan cut VIDEO_PLAN). |
 | Role of the CoinGecko API | Core data layer: trending/new Solana pools (GeckoTerminal), Solana ecosystem markets, token prices, 7-day charts. Without it the app has no data at all. Keyless public API; optional user key raises limits. |
 | How the project uses Solana | Solana-network SPL tokens only; mint accounts read + parsed via public Solana JSON-RPC (mint/freeze authority, supply); wallet token accounts read via RPC and priced live. Read-only — no signing. |
 | Team / X handles | Arif Gunawan — X @AAstina16 (konfirmasi bos: ini handle yang dipakai untuk submit) |
