@@ -1,0 +1,1 @@
+The screener ranks trending Solana pools by volume, change, and liquidity, with a transparent risk score from zero to one hundred. Filters cut the noise. Open any token for the full picture — and the flags behind its score.

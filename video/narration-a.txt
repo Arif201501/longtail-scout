@@ -1,0 +1,1 @@
+LongTail Scout — a Solana long-tail screener and risk radar, built on live CoinGecko data.

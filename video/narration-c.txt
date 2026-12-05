@@ -1,0 +1,1 @@
+The on-chain mint check runs live against Solana RPC — and says plainly when it can't parse a mint, instead of guessing. Star tokens to a watchlist, arm price alerts, size positions to your stop. No account, no keys, no signing. LongTail Scout — live now on GitHub Pages.

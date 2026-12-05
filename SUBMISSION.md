@@ -12,7 +12,7 @@
 | Project name | LongTail Scout |
 | Track | Trading & Financial Markets |
 | Public GitHub repo | ✅ https://github.com/Arif201501/longtail-scout (publik, dibuat + push 5 Des 14:5x WIB, commit f04daa9) |
-| Demo video (≤ 3 min) | ⏳ Merekam dari VM (Playwright + TTS) — naskah + shot list di VIDEO_PLAN.md; upload unlisted ke YouTube BUTUH BOS (login YouTube di PC) |
+| Demo video (≤ 3 min) | ✅ File jadi 5 Des 08:24 WIB: `video/longtail-scout-demo.mp4` (48,4 dtk, 1280×800, H.264+AAC, 2,4 MB, md5 d814d02e1bf006f07e46c442d509cd1d) — rekaman browser nyata dari URL publik + narasi EN (Gemini TTS Fenrir, 3 chunk, pop dibersihkan, peak <0,95); loading dipercepat 4× (ditulis di video); wallet peek dipotong (aturan cut VIDEO_PLAN). ⏳ Upload unlisted ke YouTube BUTUH BOS (login YouTube di PC) — link-nya masuk form Superteam Earn. |
 | RPC fix 5 Des | ✅ `api.mainnet-beta.solana.com` 403 di semua browser (Origin header) → pindah ke `solana.publicnode.com`; mint check terverifikasi jalan dari browser nyata. Wallet peek tetap terbatas (semua RPC publik tanpa key memblokir `getTokenAccountsByOwner` dari browser) — dicatat jujur di README, dipotong dari video (aturan cut VIDEO_PLAN). |
 | Role of the CoinGecko API | Core data layer: trending/new Solana pools (GeckoTerminal), Solana ecosystem markets, token prices, 7-day charts. Without it the app has no data at all. Keyless public API; optional user key raises limits. |
 | How the project uses Solana | Solana-network SPL tokens only; mint accounts read + parsed via public Solana JSON-RPC (mint/freeze authority, supply); wallet token accounts read via RPC and priced live. Read-only — no signing. |
@@ -28,6 +28,10 @@
 
 - [x] Repo publik dibuat + kode di-push (5 Des, gh CLI, akun Arif201501)
 - [x] Live demo (GitHub Pages) jalan dari URL publik (HTTP 200 terverifikasi)
+- [x] Video demo direkam 48,4 dtk (≤ 3:00) + file di repo (`video/longtail-scout-demo.mp4`)
+- [x] QC independen: buka app dari URL publik di browser nyata, screener load live, detail + on-chain check jalan (mint check diperbaiki 5 Des — ganti RPC, lihat README)
+- [ ] Video di-upload unlisted ke YouTube (butuh bos) + link diisi
+- [ ] Form Superteam Earn diisi + submit (butuh login bos)
 - [ ] Submit di Superteam Earn sebelum 15 Des 23:59 UTC
 
 ## Prize note (no promise)
