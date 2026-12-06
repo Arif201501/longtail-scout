@@ -10,6 +10,19 @@ A zero-install web app that helps Solana traders screen the long tail — the th
 small tokens beyond the top-100 — with live data, a transparent risk score, and price alerts.
 No account, no wallet connection, no server, no cost.
 
+## Screenshots
+
+Stills from the demo video (`video/longtail-scout-demo.mp4`) — the real app on live data.
+
+![Screener — trending Solana pools with live prices, volume, liquidity and risk badges](screenshots/screener.jpg)
+*Screener — trending Solana pools, filters applied, sorted by 24h change.*
+
+![Token detail drawer — risk score with live stats and on-chain mint check](screenshots/detail-drawer.jpg)
+*Token detail drawer — risk score 22/100 (Low) with live stats, plus the on-chain mint check via Solana RPC.*
+
+![Position sizer — fixed-fractional sizing from account size and risk percent](screenshots/position-sizer.jpg)
+*Position sizer — 1% risk on a $1,000 account sizes a 102,041-token LONG.*
+
 ## Features (all live, no mock data)
 
 1. **Screener** — trending Solana pools from GeckoTerminal (CoinGecko on-chain data):
@@ -126,6 +139,9 @@ tracking, no analytics.
 - `index.html` — UI (screener, new pools, watchlist/alerts, wallet peek, sizer, detail)
 - `styles.css` — dark theme, responsive
 - `app.js` — data layer (CoinGecko/GeckoTerminal/Solana RPC), risk engine, UI
+- `screenshots/` — stills from the demo video (screener, detail drawer, position sizer)
+- `video/longtail-scout-demo.mp4` — demo video (48 s, real-browser recording + EN narration)
+- `.env.example` — documented optional credential; the app is keyless and stores no key
 - `VIDEO_PLAN.md` — demo video script (≤ 3 min)
 - `SUBMISSION.md` — Superteam Earn submission fields (draft, not submitted)
 
